@@ -2,33 +2,50 @@
 
 I try to build tests that AI can't game. So far the AI keeps winning, and the reasons are the interesting part.
 
-From September to October 2026 I led **JUMP**: one person and three LLM's (GPT 6 Pro, GPT-6 Astra and Claude Opus 5.5) trying to build a benchmark of autonomous physics research that models couldn't saturate without genuinely getting better.
+I'm an electrical engineering student at RIT Kosovo. I study how AI systems tackle physics problems and contribute to open-source tools for machine learning, tracing and testing.
+
+[Working paper](https://doi.org/10.5281/zenodo.24440810) · [Open-source contributions](https://github.com/search?q=author%3Adlowzzxx+is%3Apr+is%3Amerged+-user%3Adlowzzxx&type=pullrequests) · [ORCID](https://orcid.org/0009-0008-0051-4163) · [X](https://x.com/KrasniqiErin)
+
+## What if the model has to choose the question?
+
+In **[Who Writes the Answer Key?](https://github.com/dlowzzxx/who-writes-the-answer-key)**, a model gets a physics paper and no question. I compared its work with results that other researchers published later.
+
+What counts as a miss? A model can work out a result in its files and leave it out of its final claims. It can also miss the question entirely. Both get the same score if you only check the final answer. The paper traces where the two paths diverge.
+
+[Read the November revision](https://doi.org/10.5281/zenodo.24440810) · [See why roughly 48 rounds of benchmark design fell short](https://doi.org/10.5281/zenodo.23579090)
+
+## A debugging puzzle from Hugging Face
+
+A tokenizer knows `a` and `b`. Its JSON says to split on one or more spaces and discard them. The regex backend is enabled. After loading the file, encoding this input throws an error.
 
 ```text
-rounds of design and review ...... about 48
-model episodes ................... 162
-designs that survived ............ 0
+input      "a    b"
+expected   [0, 1]
 ```
 
-Why every design failed is in the paper: **[Who Writes the Answer Key?](https://doi.org/10.5281/zenodo.23579090)** ([on GitHub](https://github.com/dlowzzxx/who-writes-the-answer-key))
+<details>
+<summary><strong>Where would you look first?</strong></summary>
 
-### Physics
+The JSON loader always called `Split::native`. The build had regex support, but that constructor bypassed it. The fix uses `Split::new` when the backend is enabled and keeps the native path for builds without it.
 
-- **[NOETHER](https://github.com/dlowzzxx/NOETHER)**: turns physics intuitions into testable predictions, so evidence decides what survives ([explore the course](https://noether-intuition-lab.aanisakrasniqi.chatgpt.site)).
-- **[KeplerLab](https://github.com/dlowzzxx/KeplerLab)**: a physics-informed neural network for orbital dynamics, built to show where it fails and why ([try the demo](https://kepler-lab.vercel.app)).
-- **[Artemis II simulator](https://github.com/dlowzzxx/artemis-ii-orbital-sim)**: an Earth–Moon N-body simulation of the Artemis II mission profile ([run it in your browser](https://artemis-ii-orbital-sim.vercel.app)).
+The regression test loads the JSON and checks the actual token IDs. A test that built the splitter directly would have missed the bug.
 
-### Merged upstream
+[Read the merged Rust patch and test in Tokenizers #2547](https://github.com/huggingface/tokenizers/pull/2547/files)
 
-[35 merged pull requests across 14 open-source repositories](https://github.com/search?q=author%3Adlowzzxx+is%3Apr+is%3Amerged+-user%3Adlowzzxx&type=pullrequests) as of October 2026. Codex wrote most of the code; I pick the issue, scope the change and see it through review. A few:
+</details>
 
-- [OpenInference #3662](https://github.com/Arize-ai/openinference/pull/3662): tracing context now survives coroutines and generators.
-- [OpenTelemetry Python #5631](https://github.com/open-telemetry/opentelemetry-python/pull/5631): named metric views without an instrument name now raise an error, with regression tests.
-- [Hugging Face tokenizers #2547](https://github.com/huggingface/tokenizers/pull/2547): Split deserialization honors the configured regex backend.
-- [OpenTelemetry GenAI #634](https://github.com/open-telemetry/opentelemetry-python-genai/pull/634): local agent invocations record inference and tool-call counts.
-- [fsspec #2268](https://github.com/fsspec/filesystem_spec/pull/2268): invalid in-memory copy destinations are rejected before they can corrupt the directory structure.
-- [OpenTelemetry GenAI #670](https://github.com/open-telemetry/opentelemetry-python-genai/pull/670): retrieval spans record document relevance scores, valid zeros included.
+## More fixes that landed upstream
 
-### Also
+| Project | What went wrong |
+| --- | --- |
+| [OpenTelemetry GenAI](https://github.com/open-telemetry/opentelemetry-python-genai/pull/670) | Retrieval traces lacked document relevance scores. The fix records them, including a valid `0`. |
+| [fsspec](https://github.com/fsspec/filesystem_spec/pull/2409) | Deleting a file during a directory listing could raise `KeyError` between two metadata reads. |
+| [Appium](https://github.com/appium/appium/pull/23217) | A plugin could fail after creating a session, leaving it running without giving the client an ID to close it. |
 
-First-year Electrical Engineering student at RIT Kosovo. Elsewhere: [X](https://x.com/KrasniqiErin) · [ORCID](https://orcid.org/0009-0008-0051-4163)
+[Browse all merged PRs](https://github.com/search?q=author%3Adlowzzxx+is%3Apr+is%3Amerged+-user%3Adlowzzxx&type=pullrequests) · Codex wrote most of the code. I pick the issues, scope the changes and see them through review.
+
+## Try a physics experiment
+
+- **[Artemis II](https://artemis-ii-orbital-sim.vercel.app)** — Change a burn by 5 m/s and follow the paths around the Moon. [Source](https://github.com/dlowzzxx/artemis-ii-orbital-sim)
+- **[KeplerLab](https://kepler-lab.vercel.app)** — See where a physics-informed neural network stops tracking an orbit accurately. [Source](https://github.com/dlowzzxx/KeplerLab)
+- **[NOETHER](https://noether-intuition-lab.aanisakrasniqi.chatgpt.site)** — Turn a physics intuition into a prediction you can test. [Source](https://github.com/dlowzzxx/NOETHER)
