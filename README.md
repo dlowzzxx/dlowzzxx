@@ -1,6 +1,6 @@
 # [Erin Krasniqi](https://erin-krasniqi.github.io/)
 
-Independent research in quantum information, mathematical physics and AI-assisted scientific discovery · RIT Kosovo undergraduate.
+Independent research in quantum information, mathematical physics and scientific discovery · RIT Kosovo undergraduate.
 
 The better the physics paper, the more I want to read the author’s notebook.
 
